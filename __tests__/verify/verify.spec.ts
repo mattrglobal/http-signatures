@@ -85,7 +85,9 @@ describe("verifyRequest", () => {
   };
   const request = (httpoptions: http.RequestOptions, data?: string): Promise<Response> => {
     return new Promise<Response>((resolve, reject) => {
-      const req = http.request(httpoptions, (res) => {
+      // agent: false gives each request its own connection that closes when done, so responses carry
+      // `connection: close` on every Node version (Node 19+ enables keep-alive on the default agent)
+      const req = http.request({ agent: false, ...httpoptions }, (res) => {
         const chunks: unknown[] = [];
         res.on("data", (chunk) => chunks.push(chunk));
         res.on("end", () => {
