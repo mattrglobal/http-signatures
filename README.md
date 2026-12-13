@@ -44,8 +44,13 @@ const createSignedRequest = async (config: AxiosRequestConfig): Promise<AxiosReq
   if (result.isErr()) {
     return onError(result.error);
   }
-  const { digest, signature } = result.value;
-  const newHeaders = { ...headers, ...(digest ? { Digest: digest } : {}), Signature: signature };
+  const { digest, signature, signatureInput } = result.value;
+  const newHeaders = {
+    ...headers,
+    ...(digest ? { "Content-Digest": digest } : {}),
+    Signature: signature,
+    "Signature-Input": signatureInput,
+  };
 
   return { ...config, headers: newHeaders };
 };
@@ -53,56 +58,61 @@ const createSignedRequest = async (config: AxiosRequestConfig): Promise<AxiosReq
 
 #### Verify signature
 
+`verifyRequest` and `verifySignatureHeader` return a `Result`. An ok result only means verification ran without an
+error; it does **not** mean the request is authentic. Always check `result.value.verified` before trusting the request.
+When it is `false`, `result.value.reason` explains why.
+
 With node http
 
 ```typescript
+// Using a keymap and default cryptographic functions
 
-    // Using a keymap and default cryptographic functions
+const server = http.createServer((req, res) => {
+  const keyMap = { key1: { key: myEcdsap256PublicKey } };
 
-    const server = http.createServer((req, res) => {
-      const keyMap = { key1: { key: myEcdsap256PublicKey }};
+  let reqdata = "";
+  req.on("data", (chunk) => {
+    reqdata += chunk;
+  });
 
-      let reqdata = "";
-      req.on("data", (chunk) => {
-        reqdata += chunk;
-      });
-
-      req.on("end", () => {
-        verifyRequest({ verifier: {keyMap}, request: req, data: reqdata }).then((verifyResult) => {
-          if(verifyResult.isErr()){
-            onError(verifyResult.error);
-          }
-          if(verifyResult.isOk()){
-            console.log(`Is verified: ${verifyResult.value}`);
-          }
-        });
+  req.on("end", () => {
+    verifyRequest({ verifier: { keyMap }, request: req, body: reqdata }).then((verifyResult) => {
+      if (verifyResult.isErr()) {
+        return onError(verifyResult.error);
       }
-    }
-
-    // Using custom cryptographic functions
-
-    const myVerifyFn = async (signatureParams, data, signature) => {
-      // Use signatureParams.alg and signatureParams.keyid to determine appropriate cryptographic methods
-      return verifyResult
-    }
-
-    const server = http.createServer((req, res) => {
-      let reqdata = "";
-      req.on("data", (chunk) => {
-        reqdata += chunk;
-      });
-
-      req.on("end", () => {
-        verifyRequest({ verifier: { verify: myVerifyFn }, request: req, data: reqdata }).then((verifyResult) => {
-          if(verifyResult.isErr()){
-            onError(verifyResult.error);
-          }
-          if(verifyResult.isOk()){
-            console.log(`Is verified: ${verifyResult.value}`);
-          }
-        });
+      if (!verifyResult.value.verified) {
+        return onVerifyFailed(verifyResult.value.reason);
       }
-    }
+      // the request is verified
+    });
+  });
+});
+
+// Using custom cryptographic functions
+
+const myVerifyFn = async (signatureParams, data, signature) => {
+  // Use signatureParams.alg and signatureParams.keyid to determine appropriate cryptographic methods
+  return verifyResult;
+};
+
+const server = http.createServer((req, res) => {
+  let reqdata = "";
+  req.on("data", (chunk) => {
+    reqdata += chunk;
+  });
+
+  req.on("end", () => {
+    verifyRequest({ verifier: { verify: myVerifyFn }, request: req, body: reqdata }).then((verifyResult) => {
+      if (verifyResult.isErr()) {
+        return onError(verifyResult.error);
+      }
+      if (!verifyResult.value.verified) {
+        return onVerifyFailed(verifyResult.value.reason);
+      }
+      // the request is verified
+    });
+  });
+});
 ```
 
 With express
@@ -127,14 +137,15 @@ app.post("/test", (req, res) => {
   verifyRequest({
     request: req,
     verifier: { keyMap },
-    data: req.rawBody,
+    body: req.rawBody,
   }).then((verifyResult) => {
     if (verifyResult.isErr()) {
-      onError(verifyResult.error);
+      return onError(verifyResult.error);
     }
-    if (verifyResult.isOk()) {
-      console.log(`Is verified: ${verifyResult.value}`);
+    if (!verifyResult.value.verified) {
+      return onVerifyFailed(verifyResult.value.reason);
     }
+    // the request is verified
   });
 });
 
@@ -149,21 +160,22 @@ app.post("/test", (req, res) => {
   verifyRequest({
     request: req,
     verifier: { keyMap },
-    data: req.body,
+    body: req.body,
   }).then((verifyResult) => {
     if (verifyResult.isErr()) {
-      onError(verifyResult.error);
+      return onError(verifyResult.error);
     }
-    if (verifyResult.isOk()) {
-      console.log(`Is verified: ${verifyResult.value}`);
+    if (!verifyResult.value.verified) {
+      return onVerifyFailed(verifyResult.value.reason);
     }
+    // the request is verified
   });
 });
 
 // or using verifySignatureHeader directly:
 
-const { headers, protocol, baseUrl, method, body } = request;
-const url = req.protocol + "://" + headers.host + req.baseUrl;
+const { headers, method, body } = req;
+const url = `${req.protocol}://${headers.host}${req.originalUrl}`;
 const keyMap = { key1: { key: myEcdsap256PublicKey } };
 const options = { verifier: { keyMap }, url, method, httpHeaders: headers, body };
 
@@ -172,10 +184,10 @@ const result = await verifySignatureHeader(options);
 if (result.isErr()) {
   return onError(result.error);
 }
-
-if (result.isOk()) {
-  console.log(`Is verified: ${result.value}`);
+if (!result.value.verified) {
+  return onVerifyFailed(result.value.reason);
 }
+// the request is verified
 ```
 
 ### Covered Fields
