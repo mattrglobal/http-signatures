@@ -203,6 +203,56 @@ describe("verifyRequest", () => {
   });
 
   test.each([
+    ["empty", "", ""],
+    ["whitespace only", " ", " "],
+  ])(
+    "Should return verified false for an http request whose signature and signature-input headers are %s",
+    async (_description, signature, signatureInput) => {
+      server = http.createServer((req, res) => {
+        verifyRequest({
+          verifier: { keyMap: { key1: { key: ed25519KeyPair.publicKey, alg: AlgorithmTypes.ed25519 } } },
+          request: req,
+        }).then((verifyResult) => {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ receivedHeaders: req.headers, verifyResult: unwrap(verifyResult) }));
+        });
+      });
+
+      await new Promise<void>((resolve) => {
+        server.listen(() => resolve());
+      });
+
+      const address = server.address();
+      if (typeof address !== "object" || address == null) {
+        throw new Error("Unexpected server address");
+      }
+
+      try {
+        const response = await request({
+          host: "127.0.0.1",
+          port: address.port,
+          path: "/admin",
+          method: "DELETE",
+          headers: {
+            Signature: signature,
+            "Signature-Input": signatureInput,
+          },
+        });
+
+        expect(response.body).toMatchObject({
+          // headers reach the server as present-but-empty strings
+          receivedHeaders: { signature: "", "signature-input": "" },
+          verifyResult: { verified: false },
+        });
+      } finally {
+        await new Promise<void>((resolve, reject) => {
+          server.close((err) => (err ? reject(err) : resolve()));
+        });
+      }
+    }
+  );
+
+  test.each([
     [AlgorithmTypes["ecdsa-p256-sha256"], ecdsaP256KeyPair.privateKey, ecdsaP256KeyPair.publicKey],
     [AlgorithmTypes["ecdsa-p384-sha384"], ecdsaP384KeyPair.privateKey, ecdsaP384KeyPair.publicKey],
     [AlgorithmTypes.ed25519, ed25519KeyPair.privateKey, ed25519KeyPair.publicKey],
@@ -870,6 +920,27 @@ describe("verifySignatureHeader", () => {
       },
     });
   });
+
+  test.each([
+    ["empty", "", ""],
+    ["whitespace only", " ", " "],
+  ])(
+    "Should return verified false when signature and signature-input headers are %s",
+    async (_description, signature, signatureInput) => {
+      const result = await verifySignatureHeader({
+        httpHeaders: {
+          ...createSignatureHeaderOptions.httpHeaders,
+          Signature: signature,
+          "Signature-Input": signatureInput,
+        },
+        method: createSignatureHeaderOptions.method,
+        url: createSignatureHeaderOptions.url,
+        verifier: { keyMap },
+      });
+
+      expect(unwrap(result)).toMatchObject({ verified: false });
+    }
+  );
 
   test.each([
     [

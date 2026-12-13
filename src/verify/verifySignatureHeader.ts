@@ -283,6 +283,18 @@ export const verifySignatureHeader = (
       }
     }
 
+    // Never report success when no signature was actually checked, e.g. empty Signature and Signature-Input headers.
+    // Without this, Promise.all([]) resolves to [] and [].every(...) is true.
+    if (verifications.length === 0) {
+      return okAsync({
+        verified: false,
+        reason: {
+          type: VerifyFailureReasonType.MissingOrInvalidSignature,
+          message: "No signatures were found to verify in the Signature and Signature-Input headers.",
+        },
+      });
+    }
+
     return ResultAsync.fromPromise(
       Promise.all(verifications).then((arr) => {
         const verified = arr.every((verifyResult) => verifyResult === true);
