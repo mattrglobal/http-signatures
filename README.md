@@ -12,7 +12,7 @@ some added utils for ease of use.
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) 18 or later
+- [Node.js](https://nodejs.org) 22 or later
 - [Yarn](https://yarnpkg.com) 4, provided by Corepack: run `corepack enable` once, then `yarn -v` in this repo should
   report the version pinned in the `packageManager` field of `package.json`.
 
