@@ -15,12 +15,8 @@ export PATH="$PATH:node_modules/.bin"
 # otherwise skip the cleanup and leave the temporary unstable version behind.
 trap 'git checkout -- package.json' EXIT
 
-# Compute the next patch version without writing it. Yarn Berry refuses to bump
-# to a lower version, and a prerelease (4.2.1-unstable.x) ranks below its release
-# (4.2.1), so bumping to the patch first and then to the prerelease would fail.
-# If package.json already holds a prerelease (4.2.1-rc.0), semver drops the
-# prerelease tag rather than incrementing (4.2.1). `yarn semver` runs the pinned
-# devDependency rather than any global semver on PATH.
+# Compute the next patch (4.2.0 -> 4.2.1) without writing it: Yarn won't bump
+# down, and 4.2.1-unstable.x ranks below 4.2.1.
 new_version=$(yarn semver -i patch "$(node -p "require('./package.json').version")")
 
 # Fetch the new unstable version
