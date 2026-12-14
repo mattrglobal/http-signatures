@@ -18,7 +18,10 @@ trap 'git checkout -- package.json' EXIT
 # Compute the next patch version without writing it. Yarn Berry refuses to bump
 # to a lower version, and a prerelease (4.2.1-unstable.x) ranks below its release
 # (4.2.1), so bumping to the patch first and then to the prerelease would fail.
-new_version=$(node -pe "const [maj, min, pat] = require('./package.json').version.split('-')[0].split('.').map(Number); [maj, min, pat + 1].join('.')")
+# If package.json already holds a prerelease (4.2.1-rc.0), semver drops the
+# prerelease tag rather than incrementing (4.2.1). `yarn semver` runs the pinned
+# devDependency rather than any global semver on PATH.
+new_version=$(yarn semver -i patch "$(node -p "require('./package.json').version")")
 
 # Fetch the new unstable version
 new_unstable_version=$new_version"-unstable.$(git rev-parse --short HEAD)"
