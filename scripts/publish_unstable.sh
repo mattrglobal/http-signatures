@@ -15,12 +15,9 @@ export PATH="$PATH:node_modules/.bin"
 # otherwise skip the cleanup and leave the temporary unstable version behind.
 trap 'git checkout -- package.json' EXIT
 
-# Patch version the current package. Berry's `yarn version` never creates a git tag,
-# so Yarn 1's `--no-git-tag-version` flag is obsolete rather than renamed.
-yarn version patch
-
-# Fetch the current version from the package.json
-new_version=$(node -pe "require('./package.json').version")
+# Compute the next patch (4.2.0 -> 4.2.1) without writing it: Yarn won't bump
+# down, and 4.2.1-unstable.x ranks below 4.2.1.
+new_version=$(yarn semver -i patch "$(node -p "require('./package.json').version")")
 
 # Fetch the new unstable version
 new_unstable_version=$new_version"-unstable.$(git rev-parse --short HEAD)"

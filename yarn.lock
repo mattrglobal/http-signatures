@@ -1132,6 +1132,7 @@ __metadata:
     prettier: "npm:2.7.1"
     pretty-quick: "npm:2.0.1"
     ramda: "npm:0.30.1"
+    semver: "npm:7.8.6"
     structured-headers: "npm:0.5.0"
     ts-jest: "npm:29.1.1"
     ts-node: "npm:8.4.1"
@@ -6236,6 +6237,15 @@ __metadata:
   bin:
     semver: bin/semver.js
   checksum: 10c0/5160b06975a38b11c1ab55950cb5b8a23db78df88275d3d8a42ccf1f29e55112ac995b3a26a522c36e3b5f76b0445f1eef70d696b8c7862a2b4303d7b0e7609e
+  languageName: node
+  linkType: hard
+
+"semver@npm:7.8.6":
+  version: 7.8.6
+  resolution: "semver@npm:7.8.6"
+  bin:
+    semver: bin/semver.js
+  checksum: 10c0/bf0a4d16eb067e5391323649e46b4a268644d7f8ee88e37c7668d35e861ec145b6e7df576d898007fc0d9a2cedcbc33f71460aa3bbea18eedfa5af58c064d7fe
   languageName: node
   linkType: hard
 
