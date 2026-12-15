@@ -1,6 +1,6 @@
 {
   "name": "@mattrglobal/http-signatures",
-  "version": "4.2.1",
+  "version": "4.2.2",
   "description": "An implementation of Http request signing and verifying",
   "main": "lib/index.js",
   "engines": {

@@ -1,3 +1,12 @@
+## [4.2.2](https://github.com/mattrglobal/http-signatures/compare/v4.2.1...v4.2.2) (2026-12-15)
+
+
+### Notes
+
+* Republishes the 4.2.1 changes. The 4.2.1 release workflow failed with `409 Conflict` on npm because it raced the unstable publish ([#99](https://github.com/mattrglobal/http-signatures/issues/99))
+* No code changes since 4.2.1
+
+
 ## [4.2.1](https://github.com/mattrglobal/http-signatures/compare/v4.2.0...v4.2.1) (2026-12-14)
 
 
