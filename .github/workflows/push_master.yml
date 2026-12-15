@@ -25,6 +25,9 @@ jobs:
       - run: yarn test
 
       - name: Publish unstable
+        # push-release publishes the stable version for release commits. Publishing
+        # unstable at the same time races it on npm and fails one with 409 Conflict.
+        if: "! contains(github.event.head_commit.message, 'chore(release): publish')"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Yarn 4 does not read .npmrc. It picks the token up from this variable
