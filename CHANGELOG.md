@@ -1,3 +1,16 @@
+## [4.2.1](https://github.com/mattrglobal/http-signatures/compare/v4.2.0...v4.2.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **verify:** fail verification when no signatures are checked. Empty `Signature` and `Signature-Input` headers previously returned `verified: true` ([#96](https://github.com/mattrglobal/http-signatures/issues/96)) ([ace8a0b](https://github.com/mattrglobal/http-signatures/commit/ace8a0b0f5d241c4e3a183a27767e04b415bc48d))
+
+### Notes
+
+* README verify and signing examples corrected
+* Dev dependency upgrades, Yarn 4 and Node 22 CI tooling (no runtime dependency changes)
+
+
 # [4.2.0](https://github.com/mattrglobal/http-signatures/compare/v4.1.0...v4.2.0) (2025-05-21)
 
 * Upgrade dependencies to fix vulnerabilities
