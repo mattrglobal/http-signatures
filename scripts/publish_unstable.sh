@@ -22,7 +22,8 @@ new_version=$(yarn semver -i patch "$(node -p "require('./package.json').version
 # Fetch the new unstable version
 new_unstable_version=$new_version"-unstable.$(git rev-parse --short HEAD)"
 
-# Write the unstable version, then publish it under the unstable tag.
-# `yarn npm publish` has no `--new-version`, so the version is set as its own step.
+# Write the unstable version, then publish it under the unstable tag. Publishes with
+# the npm CLI, not `yarn npm publish`, because npm trusted publishing (OIDC) is only
+# documented for the npm CLI.
 yarn version "$new_unstable_version"
-yarn npm publish --tag unstable
+npm publish --tag unstable

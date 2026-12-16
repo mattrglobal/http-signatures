@@ -1,2 +1,9 @@
 @mattrglobal/code-owners-backend
 @mattrglobal/code-owners-frontend
+
+# npm trusted publishing: npm trusts this workflow file to publish @mattrglobal/http-signatures, and
+# the publish scripts control how it's published, so only navis can approve changes to them (or to this file)
+/.github/workflows/push_master.yml  @mattrglobal/navis
+/scripts/publish_stable.sh          @mattrglobal/navis
+/scripts/publish_unstable.sh        @mattrglobal/navis
+/.github/CODEOWNERS                 @mattrglobal/navis
