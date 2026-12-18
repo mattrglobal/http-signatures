@@ -15,7 +15,8 @@ export PATH="$PATH:node_modules/.bin"
 new_version=$(node -pe "require('./package.json').version")
 
 # The version in package.json is already the one to publish (set by the release
-# commit), so no bump happens here. `yarn npm publish` replaces Yarn 1's
-# `yarn publish --new-version`, which no longer exists in Berry.
+# commit), so no bump happens here. Publishes with the npm CLI, not `yarn npm publish`,
+# because npm trusted publishing (OIDC) is only documented for the npm CLI. No --access:
+# the package is already public, and npm keeps an existing package's access level.
 echo "Publishing ${new_version} to the stable tag"
-yarn npm publish
+npm publish
